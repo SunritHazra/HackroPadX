@@ -5,26 +5,32 @@ from kmk.keys import KC
 from kmk.modules.encoder import EncoderHandler
 from kmk.modules.layers import Layers
 from kmk.extensions.media_keys import MediaKeys
-from kmk.extensions.oled import OLED, OLED_DisplayMode
+from kmk.extensions.oled import OLED, OLED_DisplayMode, DisplayText
 
 keyboard = KMKKeyboard()
 
-keyboard.col_pins = (board.D0, board.D1, board.D2)
-keyboard.row_pins = (board.D3, board.D4, board.D5)
+keyboard.col_pins = (board.D6, board.D7, board.D8)
+keyboard.row_pins = (board.D0, board.D1, board.D2)
 keyboard.diode_orientation = DiodeConfiguration.COL2ROW
 
 encoder_handler = EncoderHandler()
 keyboard.modules.append(encoder_handler)
-
-encoder_handler.pins = ((board.D6, board.D7, board.D8),)
+encoder_handler.pins = ((board.D9, board.D10, board.D3),)
 
 oled = OLED(
-    scl=board.SCL,
-    sda=board.SDA,
+    oled_addr=0x3C,
+    to_display=DisplayText(
+        entries=[
+            DisplayText.Entry(text="HackroPadX", x=0, y=0),
+            DisplayText.Entry(text="Layer: 0", x=0, y=16),
+        ]
+    ),
+    i2c=None,
+    scl=board.D4,
+    sda=board.D5,
     width=128,
     height=64,
     flip=False,
-    display_mode=OLED_DisplayMode.TXT
 )
 keyboard.extensions.append(oled)
 
@@ -41,18 +47,9 @@ keyboard.keymap = [
     ],
 ]
 
-encoder_handler.map = [(
-    (KC.VOLU, KC.VOLD),
-    KC.MUTE,
-)]
-
-def update_oled():
-    oled.text("HacroPadX", 0, 0, 1)
-    oled.text("Layer: 0", 0, 12, 1)
-    oled.text("Vol: " + str(keyboard.active_layers[0]), 0, 24, 1)
-    oled.show()
-
-update_oled()
+encoder_handler.map = [
+    ((KC.VOLU, KC.VOLD, KC.MUTE),),
+]
 
 if __name__ == '__main__':
     keyboard.go()
